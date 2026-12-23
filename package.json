@@ -16,10 +16,10 @@
     "lucide-react": "^0.468.0",
     "mammoth": "^1.8.0",
     "marked": "^15.0.6",
-    "next": "15.1.6",
+    "next": "15.1.12",
     "pdfjs-dist": "4.10.38",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "19.0.9",
+    "react-dom": "19.0.9",
     "sanitize-html": "^2.14.0",
     "unpdf": "0.12.1"
   },
