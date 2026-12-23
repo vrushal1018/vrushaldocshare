@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Connected to Supabase PostgreSQL (free tier).
+// Uses Transaction Pooler (6543) for runtime queries and Session Pooler (5432) for schema pushes.
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Profile {
+  id              String   @id @default("default")
+  name            String   @default("Vrushal Pachupate")
+  role            String   @default("Full Stack Developer")
+  bio             String   @default("I am a full stack developer responsible for building and scaling web/app and automations.")
+  email           String   @default("")
+  website         String   @default("")
+  defaultThankYou String   @default("Thank you for taking out time to read this.")
+  updatedAt       DateTime @updatedAt
+}
+
+model Document {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  title          String
+  reason         String     @default("")
+  thankYou       String     @default("Thank you for taking out time to read this.")
+  originalName   String
+  fileType       String
+  mimeType       String
+  fileSize       Int        @default(0)
+  storedFilename String?
+  htmlContent    String
+  tocJson        String     @default("[]")
+  wordCount      Int        @default(0)
+  readingTime    Int        @default(1)
+  views          Int        @default(0)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  questions      Question[]
+}
+
+model Question {
+  id         String    @id @default(cuid())
+  documentId String
+  document   Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  askerName  String    @default("Anonymous Reader")
+  askerEmail String    @default("")
+  question   String
+  answer     String    @default("")
+  status     String    @default("pending")
+  isPublic   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  answeredAt DateTime?
+}
+

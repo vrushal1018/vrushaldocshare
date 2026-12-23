@@ -1,0 +1,27 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# next.js
+/.next/
+/out/
+
+# env files (NEVER commit database passwords or keys)
+.env
+.env.local
+.env*.local
+
+# local sqlite / uploads
+/prisma/*.db
+/prisma/*.db-journal
+/uploads/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
