@@ -33,6 +33,7 @@ model Document {
   mimeType       String
   fileSize       Int        @default(0)
   storedFilename String?
+  fileData       Bytes?
   htmlContent    String
   tocJson        String     @default("[]")
   wordCount      Int        @default(0)

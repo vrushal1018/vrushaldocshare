@@ -230,11 +230,21 @@ export default function StudioPage() {
       }
 
       const res = await fetch("/api/documents", { method: "POST", body: fd });
-      const data = await res.json();
+      const rawBody = await res.text();
+      let data: { error?: string; title?: string; slug?: string } = {};
+      try {
+        data = JSON.parse(rawBody);
+      } catch {
+        throw new Error(
+          res.status === 413
+            ? "File is too large for Vercel upload (max 4.5 MB)."
+            : `Server returned an unexpected error (HTTP ${res.status}).`
+        );
+      }
       if (!res.ok) throw new Error(data.error || "Upload failed");
 
       const url = `${window.location.origin}/s/${data.slug}`;
-      setShareResult({ title: data.title, slug: data.slug, url });
+      setShareResult({ title: data.title || "Document", slug: data.slug || "", url });
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       setRawText("");

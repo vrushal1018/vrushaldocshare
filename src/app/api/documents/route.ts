@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
-import fs from "fs";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { ensureSeeded } from "@/lib/seed";
 import { convertBuffer, convertRawText, slugify } from "@/lib/converter";
 import { requireUser } from "@/lib/supabase/server";
 
-const UPLOADS_DIR = path.join(process.cwd(), "uploads");
 const ALLOWED_EXTS = new Set([
   ".md", ".markdown", ".txt", ".docx", ".pdf", ".csv", ".json", ".html", ".htm",
   ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg",
@@ -72,11 +70,15 @@ export async function POST(req: NextRequest) {
     let mimeType = rawFormat === "markdown" ? "text/markdown" : "text/plain";
     let fileSize = 0;
     let storedFilename: string | null = null;
+    let fileData: Buffer | null = null;
     let converted;
 
     if (file && file.size > 0) {
-      if (file.size > 25 * 1024 * 1024) {
-        return NextResponse.json({ error: "File exceeds 25 MB limit." }, { status: 400 });
+      if (file.size > 4.5 * 1024 * 1024) {
+        return NextResponse.json(
+          { error: "File exceeds 4.5 MB limit for serverless uploads." },
+          { status: 400 }
+        );
       }
       originalName = file.name || "document.txt";
       mimeType = file.type || "application/octet-stream";
@@ -92,10 +94,9 @@ export async function POST(req: NextRequest) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
-      if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
       const safeExt = ext.replace(/[^a-z0-9.]/g, "");
       storedFilename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${safeExt}`;
-      fs.writeFileSync(path.join(UPLOADS_DIR, storedFilename), buffer);
+      fileData = buffer;
 
       converted = await convertBuffer({ buffer, originalName, mimeType, storedFilename });
     } else {
@@ -123,10 +124,27 @@ export async function POST(req: NextRequest) {
         mimeType,
         fileSize,
         storedFilename,
+        fileData,
         htmlContent: converted.htmlContent,
         tocJson: JSON.stringify(converted.toc),
         wordCount: converted.wordCount,
         readingTime: converted.readingTime,
+      },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        reason: true,
+        thankYou: true,
+        originalName: true,
+        fileType: true,
+        mimeType: true,
+        fileSize: true,
+        storedFilename: true,
+        wordCount: true,
+        readingTime: true,
+        views: true,
+        createdAt: true,
       },
     });
 

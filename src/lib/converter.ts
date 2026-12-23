@@ -272,47 +272,15 @@ export async function convertBuffer(params: {
   }
 
   if (ext === "pdf" || mimeType === "application/pdf") {
-    try {
-      const { extractText, getDocumentProxy } = await import("unpdf");
-      const pdf = await getDocumentProxy(new Uint8Array(buffer));
-      const { text } = await extractText(pdf, { mergePages: false });
-      const pages = Array.isArray(text) ? text : [String(text || "")];
-
-      const pageBlocks = pages
-        .map((pageText, idx) => {
-          const cleaned = pageText.trim();
-          if (!cleaned) return "";
-          const formatted = convertPlainTextToHtml(cleaned);
-          if (pages.length === 1) return formatted;
-          return `<section class="pdf-page-block"><div class="pdf-page-label">Page ${idx + 1} of ${pages.length}</div>${formatted}</section>`;
-        })
-        .filter(Boolean)
-        .join("\n");
-
-      const sanitizedPdf = sanitizeHtml(
-        pageBlocks || "<p><em>No selectable text found in this PDF. You can download the original file using the button at the top.</em></p>",
-        SANITIZE_OPTIONS
-      );
-      const { html, toc } = extractTocAndAddIds(sanitizedPdf);
-      const { wordCount, readingTime } = countWordsAndReadingTime(html);
-
-      return {
-        fileType: "pdf",
-        htmlContent: html,
-        toc,
-        wordCount,
-        readingTime,
-      };
-    } catch (err) {
-      console.error("PDF text extraction failed:", err);
-      return {
-        fileType: "pdf",
-        htmlContent: `<p><em>Could not extract readable text from this PDF automatically. Use the <strong>Original</strong> button in the top bar to download and view it.</em></p>`,
-        toc: [],
-        wordCount: 0,
-        readingTime: 1,
-      };
-    }
+    // PDFs are rendered directly as high-DPI canvas pages in the browser via PdfPageViewer,
+    // so skip heavy/brittle server-side text extraction on serverless deployments.
+    return {
+      fileType: "pdf",
+      htmlContent: `<p><em>PDF document ready. Open the link to view all pages directly inline.</em></p>`,
+      toc: [],
+      wordCount: 0,
+      readingTime: 1,
+    };
   }
 
   let rawHtml = "";
