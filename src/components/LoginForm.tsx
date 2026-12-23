@@ -91,24 +91,13 @@ export default function LoginForm({ configured }: { configured: boolean }) {
             </h1>
           </div>
           <p className="text-sm text-slate-500 mb-6">
-            Protected routes keep your documents and Q&amp;A inbox private, while shared{" "}
-            <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">/s/slug</code> links stay public.
+            Sign in to manage your shared documents and answer viewer questions.
           </p>
 
           {!configured && (
-            <div className="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
-              <div className="font-bold flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
-                Connect Supabase keys to enable sign-in
-              </div>
-              <p className="leading-relaxed">
-                Copy <code className="bg-amber-100 px-1 rounded">.env.example</code> to{" "}
-                <code className="bg-amber-100 px-1 rounded">.env.local</code> and add your free-tier{" "}
-                <strong>NEXT_PUBLIC_SUPABASE_URL</strong> and{" "}
-                <strong>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</strong> (or{" "}
-                <strong>NEXT_PUBLIC_SUPABASE_ANON_KEY</strong>), then restart{" "}
-                <code className="bg-amber-100 px-1 rounded">npm run dev</code>.
-              </p>
+            <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+              <span>Sign-in is temporarily unavailable. Please check your app configuration and redeploy.</span>
             </div>
           )}
 
