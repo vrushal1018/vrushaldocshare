@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Copy, Check, Download, Sparkles } from "lucide-react";
+import PdfPageViewer from "@/components/PdfPageViewer";
 
 interface ShareViewerProps {
   profile: {
@@ -211,14 +212,16 @@ export default function ShareViewer({ profile, doc, qa }: ShareViewerProps) {
                 {doc.fileType}
               </span>
               <span>{formatDate(doc.createdAt)}</span>
-              {doc.wordCount > 0 && <span>&middot; {doc.readingTime} min read</span>}
+              {doc.fileType !== "pdf" && doc.wordCount > 0 && (
+                <span>&middot; {doc.readingTime} min read</span>
+              )}
             </div>
             <h1 className="font-display text-4xl sm:text-5xl leading-[1.1] text-stone-900">
               {doc.title}
             </h1>
           </header>
 
-          {doc.toc && doc.toc.length >= 2 && (
+          {doc.fileType !== "pdf" && doc.toc && doc.toc.length >= 2 && (
             <nav className="bg-[#faf9f6] border border-[#e6e1d6] rounded-xl p-4 sm:p-5 mb-8">
               <div className="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">
                 In this document
@@ -238,10 +241,14 @@ export default function ShareViewer({ profile, doc, qa }: ShareViewerProps) {
             </nav>
           )}
 
-          <div
-            className="doc-prose"
-            dangerouslySetInnerHTML={{ __html: doc.htmlContent }}
-          />
+          {doc.fileType === "pdf" && doc.downloadUrl ? (
+            <PdfPageViewer url={doc.downloadUrl} title={doc.title} />
+          ) : (
+            <div
+              className="doc-prose"
+              dangerouslySetInnerHTML={{ __html: doc.htmlContent }}
+            />
+          )}
         </article>
 
         {/* 4. Thank You Line */}
