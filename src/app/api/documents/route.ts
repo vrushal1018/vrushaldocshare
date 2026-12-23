@@ -12,44 +12,55 @@ const ALLOWED_EXTS = new Set([
 ]);
 
 export async function GET() {
-  const { errorResponse } = await requireUser();
-  if (errorResponse) return errorResponse;
-  await ensureSeeded();
-  const docs = await prisma.document.findMany({
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      reason: true,
-      thankYou: true,
-      originalName: true,
-      fileType: true,
-      mimeType: true,
-      fileSize: true,
-      wordCount: true,
-      readingTime: true,
-      views: true,
-      createdAt: true,
-      updatedAt: true,
-      questions: { select: { status: true } },
-    },
-  });
+  try {
+    const { errorResponse } = await requireUser();
+    if (errorResponse) return errorResponse;
+    await ensureSeeded();
+    const docs = await prisma.document.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        reason: true,
+        thankYou: true,
+        originalName: true,
+        fileType: true,
+        mimeType: true,
+        fileSize: true,
+        wordCount: true,
+        readingTime: true,
+        views: true,
+        createdAt: true,
+        updatedAt: true,
+        questions: { select: { status: true } },
+      },
+    });
 
-  const payload = docs.map(({ questions, ...rest }) => ({
-    ...rest,
-    questionCount: questions.length,
-    pendingQuestionCount: questions.filter((q) => q.status === "pending").length,
-  }));
+    const payload = docs.map(({ questions, ...rest }) => ({
+      ...rest,
+      questionCount: questions.length,
+      pendingQuestionCount: questions.filter((q) => q.status === "pending").length,
+    }));
 
-  return NextResponse.json(payload);
+    return NextResponse.json(payload);
+  } catch (err) {
+    console.error("GET /api/documents error:", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to load documents." },
+      { status: 500 }
+    );
+  }
 }
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
-  const { errorResponse } = await requireUser();
-  if (errorResponse) return errorResponse;
-  await ensureSeeded();
   try {
+    const { errorResponse } = await requireUser();
+    if (errorResponse) return errorResponse;
+    await ensureSeeded();
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     const rawText = String(formData.get("rawText") || "").trim();

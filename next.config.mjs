@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ['mammoth', 'sanitize-html', 'unpdf'],
+  serverExternalPackages: ['mammoth', 'sanitize-html'],
 };
 
 export default nextConfig;
