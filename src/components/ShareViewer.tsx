@@ -11,6 +11,7 @@ interface ShareViewerProps {
     bio: string;
     email: string;
     website: string;
+    logoUrl?: string;
   };
   doc: {
     slug: string;
@@ -158,10 +159,20 @@ export default function ShareViewer({ profile, doc, qa }: ShareViewerProps) {
 
       <main className="max-w-3xl mx-auto px-5 py-9 sm:py-12 space-y-6">
         {/* 1. Author Profile Card */}
-        <section className="bg-white border border-[#e6e1d6] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-start gap-5 shadow-sm">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-slate-900 to-blue-700 text-white text-lg font-bold grid place-items-center shrink-0">
-            {initials(profile.name)}
-          </div>
+        <section className="bg-white border border-[#e6e1d6] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center gap-5 shadow-sm">
+          {profile.logoUrl ? (
+            <div className="w-20 h-16 rounded-xl border border-[#e6e1d6] bg-white p-1.5 flex items-center justify-center shrink-0">
+              <img
+                src={profile.logoUrl}
+                alt={`${profile.name} logo`}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          ) : (
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-slate-900 to-blue-700 text-white text-lg font-bold grid place-items-center shrink-0">
+              {initials(profile.name)}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
               <h2 className="text-xl font-bold tracking-tight text-stone-900">{profile.name}</h2>

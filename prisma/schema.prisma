@@ -13,10 +13,11 @@ datasource db {
 model Profile {
   id              String   @id @default("default")
   name            String   @default("Vrushal Pachupate")
-  role            String   @default("Full Stack Developer")
+  role            String   @default("Full Stack Developer @ Ina Tech FM")
   bio             String   @default("I am a full stack developer responsible for building and scaling web/app and automations.")
   email           String   @default("")
   website         String   @default("")
+  logoUrl         String   @default("")
   defaultThankYou String   @default("Thank you for taking out time to read this.")
   updatedAt       DateTime @updatedAt
 }

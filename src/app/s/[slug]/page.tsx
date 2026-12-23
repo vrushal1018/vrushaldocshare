@@ -85,10 +85,11 @@ export default async function SharedDocumentPage({
     <ShareViewer
       profile={{
         name: profile?.name || "Vrushal Pachupate",
-        role: profile?.role || "Full Stack Developer",
+        role: profile?.role || "Full Stack Developer @ Ina Tech FM",
         bio: profile?.bio || "",
         email: profile?.email || "",
         website: profile?.website || "",
+        logoUrl: profile?.logoUrl || "/ina-logo.png",
       }}
       doc={{
         slug: doc.slug,

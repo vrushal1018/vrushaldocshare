@@ -27,6 +27,7 @@ interface Profile {
   bio: string;
   email: string;
   website: string;
+  logoUrl: string;
   defaultThankYou: string;
 }
 
@@ -96,10 +97,11 @@ export default function StudioPage() {
   const [tab, setTab] = useState<Tab>("overview");
   const [profile, setProfile] = useState<Profile>({
     name: "Vrushal Pachupate",
-    role: "Full Stack Developer",
+    role: "Full Stack Developer @ Ina Tech FM",
     bio: "I am a full stack developer responsible for building and scaling web/app and automations.",
     email: "",
     website: "",
+    logoUrl: "/ina-logo.png",
     defaultThankYou: "Thank you for taking out time to read this.",
   });
   const [docs, setDocs] = useState<DocItem[]>([]);
@@ -128,6 +130,26 @@ export default function StudioPage() {
   const [uploading, setUploading] = useState(false);
   const [shareResult, setShareResult] = useState<{ title: string; slug: string; url: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const handleLogoPick = (file: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      notify("Please select an image file (PNG, JPG, WebP, or SVG).", true);
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      notify("Logo must be under 1 MB.", true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setProfile((prev) => ({ ...prev, logoUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Edit modal
   const [editingDoc, setEditingDoc] = useState<DocItem | null>(null);
@@ -373,9 +395,19 @@ export default function StudioPage() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-2.5 p-3 mt-4 rounded-xl bg-slate-50 border border-slate-200">
-          <div className="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-bold grid place-items-center shrink-0">
-            {initials(profile.name)}
-          </div>
+          {profile.logoUrl ? (
+            <div className="w-11 h-9 rounded-lg border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0">
+              <img
+                src={profile.logoUrl}
+                alt={`${profile.name} logo`}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          ) : (
+            <div className="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-bold grid place-items-center shrink-0">
+              {initials(profile.name)}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold truncate">{profile.name}</div>
             <div className="text-xs text-slate-500 truncate">{profile.role}</div>
@@ -824,6 +856,54 @@ export default function StudioPage() {
               This introduction appears at the top of every link you share, right before your reason for sharing and document.
             </p>
             <form onSubmit={handleSaveProfile} className="space-y-5">
+              {/* Profile Logo Upload */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-slate-100">
+                {profile.logoUrl ? (
+                  <div className="w-24 h-16 rounded-xl border border-slate-200 bg-white p-2 flex items-center justify-center shrink-0">
+                    <img
+                      src={profile.logoUrl}
+                      alt={`${profile.name} logo`}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-slate-900 to-blue-700 text-white text-xl font-bold grid place-items-center shrink-0">
+                    {initials(profile.name)}
+                  </div>
+                )}
+                <div className="space-y-1.5">
+                  <div className="text-sm font-semibold text-slate-800">Profile Logo / Avatar</div>
+                  <div className="text-xs text-slate-500">
+                    Replaces the initials badge in your Studio sidebar and on every shared link. PNG, JPG, WebP, or SVG (max 1 MB).
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+                      className="hidden"
+                      onChange={(e) => handleLogoPick(e.target.files?.[0] || null)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => logoInputRef.current?.click()}
+                      className="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
+                    >
+                      {profile.logoUrl ? "Change Logo" : "Upload Logo"}
+                    </button>
+                    {profile.logoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setProfile({ ...profile, logoUrl: "" })}
+                        className="px-3 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-xs font-semibold text-red-600"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-slate-800 mb-1.5">Your Full Name</label>

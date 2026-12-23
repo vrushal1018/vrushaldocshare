@@ -10,10 +10,11 @@ export async function ensureSeeded() {
       data: {
         id: "default",
         name: "Vrushal Pachupate",
-        role: "Full Stack Developer",
+        role: "Full Stack Developer @ Ina Tech FM",
         bio: "I am a full stack developer responsible for building and scaling web/app and automations.",
         email: "",
         website: "",
+        logoUrl: "/ina-logo.png",
         defaultThankYou: "Thank you for taking out time to read this.",
       },
     });
